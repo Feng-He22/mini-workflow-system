@@ -1,0 +1,10 @@
+.idea/
+.vscode/
+*.iml
+
+target/
+.m2/
+apache-maven-3.9.14/
+
+.env
+*.log

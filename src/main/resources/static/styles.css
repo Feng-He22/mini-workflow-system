@@ -1,0 +1,791 @@
+:root {
+    --bg: #eef3ea;
+    --bg-deep: #d8e6d5;
+    --panel: rgba(249, 251, 247, 0.92);
+    --panel-strong: rgba(255, 255, 255, 0.94);
+    --line: rgba(24, 39, 31, 0.1);
+    --text: #18271f;
+    --muted: #5d6c63;
+    --primary: #185d52;
+    --primary-deep: #0d3f38;
+    --secondary: #d67138;
+    --accent-soft: rgba(24, 93, 82, 0.12);
+    --warning: #b36d0b;
+    --warning-soft: rgba(179, 109, 11, 0.14);
+    --danger: #ad4040;
+    --danger-soft: rgba(173, 64, 64, 0.14);
+    --success: #2d8b58;
+    --success-soft: rgba(45, 139, 88, 0.14);
+    --shadow: 0 26px 60px rgba(23, 41, 32, 0.14);
+    --hero-shadow: 0 24px 44px rgba(13, 63, 56, 0.18);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Aptos", "Segoe UI Variable", "Trebuchet MS", sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(circle at top left, rgba(214, 113, 56, 0.2), transparent 26%),
+        radial-gradient(circle at top right, rgba(24, 93, 82, 0.18), transparent 28%),
+        linear-gradient(135deg, var(--bg), var(--bg-deep));
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.24) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.55), transparent 88%);
+}
+
+.page-shell {
+    position: relative;
+    width: min(1440px, calc(100vw - 32px));
+    margin: 0 auto;
+    padding: 28px 0 40px;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) auto;
+    gap: 18px;
+    padding: 28px;
+    margin-bottom: 22px;
+    border-radius: 30px;
+    background:
+        linear-gradient(135deg, rgba(13, 63, 56, 0.95), rgba(24, 93, 82, 0.92)),
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.08), transparent 42%);
+    color: #f6fbf8;
+    box-shadow: var(--hero-shadow);
+    overflow: hidden;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    filter: blur(2px);
+}
+
+.hero-intro,
+.hero-actions {
+    position: relative;
+    z-index: 1;
+}
+
+.eyebrow,
+.section-label,
+.metric-label {
+    margin: 0 0 10px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.eyebrow,
+.hero .section-label {
+    color: rgba(246, 251, 248, 0.72);
+}
+
+h1,
+h2,
+h3 {
+    font-family: "Bahnschrift", "Aptos Display", "Aptos", sans-serif;
+    margin: 0;
+    line-height: 1.02;
+}
+
+h1 {
+    font-size: clamp(38px, 4.6vw, 64px);
+    max-width: 720px;
+}
+
+.hero-copy {
+    max-width: 760px;
+    margin: 16px 0 18px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgba(246, 251, 248, 0.78);
+}
+
+.hero-chips,
+.hero-actions,
+.stats-inline,
+.workspace-controls,
+.view-toggle,
+.task-actions,
+.audit-meta,
+.pagination,
+.form-title-row,
+.filter-row,
+.reminder-strip {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.hero-chips {
+    gap: 10px;
+}
+
+.hero-chip,
+.badge,
+.column-count,
+.priority-badge,
+.due-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hero-chip {
+    padding: 9px 14px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.hero-actions {
+    justify-content: flex-end;
+    align-content: flex-start;
+}
+
+.console-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.sidebar-stack,
+.workspace-side-stack {
+    display: grid;
+    gap: 18px;
+}
+
+.panel,
+.nested-panel,
+.kanban-column,
+.metric-card {
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+}
+
+.panel {
+    border-radius: 28px;
+    padding: 22px;
+}
+
+.workspace-panel {
+    display: grid;
+    gap: 20px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.panel-header-tight p,
+.workspace-header p,
+.current-user p:last-child,
+.metric-card p,
+td p,
+.audit-meta,
+.audit-item p {
+    color: var(--muted);
+}
+
+.panel-header p,
+.workspace-header p {
+    margin: 8px 0 0;
+    line-height: 1.55;
+}
+
+.badge {
+    padding: 9px 14px;
+}
+
+.badge.accent {
+    background: var(--accent-soft);
+    color: var(--primary);
+}
+
+.badge.neutral {
+    background: rgba(24, 39, 31, 0.07);
+    color: var(--muted);
+}
+
+.message,
+.current-user,
+.tip-box,
+.nested-panel,
+.table-shell,
+.audit-item,
+.kanban-card {
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--panel-strong);
+}
+
+.message,
+.current-user,
+.tip-box,
+.nested-panel,
+.table-shell {
+    padding: 16px;
+}
+
+.message {
+    font-size: 14px;
+}
+
+.message.success {
+    background: rgba(45, 139, 88, 0.14);
+    color: var(--success);
+}
+
+.message.error {
+    background: rgba(173, 64, 64, 0.14);
+    color: var(--danger);
+}
+
+.auth-forms,
+.stacked-form,
+.task-form,
+.audit-list,
+.kanban-list {
+    display: grid;
+    gap: 12px;
+}
+
+.auth-form-card {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.54);
+}
+
+.workspace-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.view-toggle {
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(24, 39, 31, 0.06);
+    border: 1px solid rgba(24, 39, 31, 0.08);
+}
+
+.toggle-button {
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    box-shadow: none;
+}
+
+.toggle-button.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+    color: #fff;
+    box-shadow: 0 12px 24px rgba(24, 93, 82, 0.22);
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.metric-card {
+    position: relative;
+    min-height: 148px;
+    padding: 18px;
+    border-radius: 22px;
+    overflow: hidden;
+}
+
+.metric-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.34), transparent 55%);
+    pointer-events: none;
+}
+
+.metric-card strong {
+    display: block;
+    font-family: "Bahnschrift", "Aptos", sans-serif;
+    font-size: clamp(34px, 3vw, 44px);
+    margin: 14px 0 10px;
+}
+
+.metric-card.accent {
+    background: linear-gradient(160deg, rgba(24, 93, 82, 0.18), rgba(255, 255, 255, 0.92));
+}
+
+.metric-card.calm {
+    background: linear-gradient(160deg, rgba(48, 100, 115, 0.14), rgba(255, 255, 255, 0.92));
+}
+
+.metric-card.success {
+    background: linear-gradient(160deg, rgba(45, 139, 88, 0.16), rgba(255, 255, 255, 0.92));
+}
+
+.metric-card.warning {
+    background: linear-gradient(160deg, rgba(179, 109, 11, 0.18), rgba(255, 255, 255, 0.92));
+}
+
+.workspace-top-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+    gap: 18px;
+}
+
+.task-form {
+    align-content: start;
+}
+
+.grid-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+input,
+select,
+textarea,
+button,
+.ghost-button,
+.text-button {
+    font: inherit;
+    border-radius: 16px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid rgba(24, 39, 31, 0.12);
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--text);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: rgba(24, 93, 82, 0.34);
+    box-shadow: 0 0 0 4px rgba(24, 93, 82, 0.08);
+}
+
+textarea {
+    resize: vertical;
+}
+
+button,
+.ghost-button {
+    cursor: pointer;
+}
+
+button {
+    padding: 12px 16px;
+    border: none;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+    box-shadow: 0 12px 24px rgba(24, 93, 82, 0.22);
+}
+
+button:hover,
+.ghost-button:hover,
+.text-button:hover {
+    transform: translateY(-1px);
+}
+
+.ghost-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    text-decoration: none;
+    color: var(--primary-deep);
+    background: rgba(255, 255, 255, 0.48);
+    border: 1px solid rgba(13, 63, 56, 0.2);
+}
+
+.text-button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--secondary);
+    box-shadow: none;
+}
+
+.tip-box ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.table-shell {
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+th {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+td strong {
+    display: block;
+    font-size: 15px;
+}
+
+td p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.pill.todo {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.pill.progress {
+    background: var(--accent-soft);
+    color: var(--primary);
+}
+
+.pill.done {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.pill.cancel {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.priority-badge {
+    padding: 6px 10px;
+}
+
+.priority-badge.low {
+    background: rgba(93, 108, 99, 0.12);
+    color: var(--muted);
+}
+
+.priority-badge.medium {
+    background: rgba(48, 100, 115, 0.12);
+    color: #285966;
+}
+
+.priority-badge.high {
+    background: rgba(214, 113, 56, 0.14);
+    color: var(--secondary);
+}
+
+.priority-badge.urgent {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.due-indicator {
+    padding: 6px 10px;
+}
+
+.due-indicator.none {
+    background: rgba(93, 108, 99, 0.1);
+    color: var(--muted);
+}
+
+.due-indicator.normal {
+    background: rgba(48, 100, 115, 0.12);
+    color: #285966;
+}
+
+.due-indicator.soon {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.due-indicator.overdue {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.due-block {
+    display: grid;
+    gap: 8px;
+}
+
+.due-block small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.compact-select {
+    margin-top: 10px;
+}
+
+.compact-select select {
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+.kanban-shell {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.kanban-column {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    min-height: 420px;
+    padding: 16px;
+    border-radius: 24px;
+}
+
+.todo-column {
+    background: linear-gradient(180deg, rgba(179, 109, 11, 0.12), rgba(255, 255, 255, 0.92));
+}
+
+.progress-column {
+    background: linear-gradient(180deg, rgba(24, 93, 82, 0.12), rgba(255, 255, 255, 0.92));
+}
+
+.done-column {
+    background: linear-gradient(180deg, rgba(45, 139, 88, 0.12), rgba(255, 255, 255, 0.92));
+}
+
+.cancelled-column {
+    background: linear-gradient(180deg, rgba(173, 64, 64, 0.12), rgba(255, 255, 255, 0.92));
+}
+
+.kanban-column-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.column-count {
+    min-width: 34px;
+    padding: 8px 11px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--text);
+    border: 1px solid rgba(24, 39, 31, 0.08);
+}
+
+.kanban-card {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    box-shadow: 0 14px 28px rgba(23, 41, 32, 0.08);
+}
+
+.kanban-card-top,
+.kanban-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.kanban-card strong {
+    font-size: 16px;
+}
+
+.kanban-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.kanban-meta {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.task-actions {
+    gap: 8px;
+}
+
+.task-actions button {
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+.pagination {
+    justify-content: flex-end;
+}
+
+.audit-panel {
+    gap: 14px;
+}
+
+.audit-list {
+    gap: 10px;
+}
+
+.audit-item strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.audit-item p {
+    margin: 8px 0 0;
+    line-height: 1.5;
+}
+
+.empty-state {
+    display: grid;
+    place-items: center;
+    min-height: 180px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.compact {
+    min-height: 88px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.view-shell {
+    animation: fade-up 0.28s ease;
+}
+
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body.is-authenticated .auth-forms {
+    display: none;
+}
+
+@media (max-width: 1200px) {
+    .console-grid,
+    .workspace-top-grid,
+    .metrics-grid,
+    .kanban-shell {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .workspace-top-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 980px) {
+    .hero,
+    .console-grid,
+    .metrics-grid,
+    .kanban-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-actions,
+    .workspace-controls,
+    .pagination {
+        justify-content: flex-start;
+    }
+
+    .workspace-header {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 640px) {
+    .page-shell {
+        width: min(100vw - 18px, 100%);
+        padding-top: 18px;
+    }
+
+    .hero,
+    .panel {
+        padding: 18px;
+        border-radius: 24px;
+    }
+
+    .grid-two {
+        grid-template-columns: 1fr;
+    }
+
+    th,
+    td {
+        padding-inline: 10px;
+    }
+
+    .view-toggle {
+        width: 100%;
+    }
+
+    .toggle-button {
+        flex: 1 1 0;
+    }
+}

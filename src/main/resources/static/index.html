@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Workflow System</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="page-shell">
+    <header class="hero">
+        <div class="hero-intro">
+            <p class="eyebrow">MINI WORKFLOW SYSTEM</p>
+            <h1>Operations Command Board</h1>
+            <p class="hero-copy">A lightweight enterprise console for secure task operations, live prioritization, and audit-ready execution.</p>
+            <div class="hero-chips">
+                <span class="hero-chip">Secure Refresh Cookie</span>
+                <span class="hero-chip">Kanban Workspace</span>
+                <span class="hero-chip">Admin Audit Trail</span>
+            </div>
+        </div>
+        <div class="hero-actions">
+            <a class="ghost-button" href="/swagger-ui.html" target="_blank" rel="noreferrer">Swagger Docs</a>
+            <a class="ghost-button" href="/actuator/health" target="_blank" rel="noreferrer">Health Check</a>
+            <button id="logoutButton" class="ghost-button hidden" type="button">Logout</button>
+        </div>
+    </header>
+
+    <main class="console-grid">
+        <aside class="sidebar-stack">
+            <section class="panel auth-panel">
+                <div class="panel-header panel-header-tight">
+                    <div>
+                        <p class="section-label">Access</p>
+                        <h2>Workspace Session</h2>
+                        <p>Authenticate once, then manage tasks from a secure single-page console.</p>
+                    </div>
+                    <span id="authState" class="badge neutral">Logged out</span>
+                </div>
+
+                <div id="messageBox" class="message hidden"></div>
+
+                <div id="currentUserCard" class="current-user hidden">
+                    <p class="section-label">Current User</p>
+                    <h3 id="currentUserName">-</h3>
+                    <p id="currentUserMeta">-</p>
+                </div>
+
+                <div class="auth-forms">
+                    <form id="loginForm" class="stacked-form auth-form-card">
+                        <h3>Login</h3>
+                        <input type="text" id="loginUsername" placeholder="Username" required>
+                        <input type="password" id="loginPassword" placeholder="Password" required>
+                        <button type="submit">Login</button>
+                    </form>
+
+                    <form id="registerForm" class="stacked-form auth-form-card">
+                        <h3>Create Account</h3>
+                        <input type="text" id="registerUsername" placeholder="Username" minlength="4" maxlength="50" required>
+                        <input type="text" id="registerDisplayName" placeholder="Display name" maxlength="80" required>
+                        <input type="password" id="registerPassword" placeholder="Password" minlength="6" required>
+                        <button type="submit">Register and Sign In</button>
+                    </form>
+                </div>
+
+                <div class="tip-box">
+                    <p class="section-label">Security Notes</p>
+                    <ul>
+                        <li><code>POST /api/auth/refresh</code> rotates the refresh cookie securely</li>
+                        <li><code>DELETE /api/auth/logout</code> revokes the current refresh cookie</li>
+                        <li>Bootstrap admin is disabled by default and must be configured with strong credentials</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="adminPanel" class="panel audit-panel hidden">
+                <div class="panel-header panel-header-tight">
+                    <div>
+                        <p class="section-label">Admin</p>
+                        <h3>Audit Timeline</h3>
+                        <p>Latest security and task operations across the system.</p>
+                    </div>
+                    <button id="refreshAuditLogsButton" class="ghost-button" type="button">Refresh Logs</button>
+                </div>
+                <div id="auditLogList" class="audit-list">
+                    <div class="empty-state compact">Admin logs will appear here.</div>
+                </div>
+            </section>
+        </aside>
+
+        <section class="panel workspace-panel">
+            <div class="workspace-header">
+                <div>
+                    <p class="section-label">Operations</p>
+                    <h2>Task Control Center</h2>
+                    <p>Switch between a dense operational table and a Kanban board without losing filters, paging, or editing controls.</p>
+                </div>
+                <div class="workspace-controls">
+                    <div class="view-toggle">
+                        <button id="boardViewButton" class="toggle-button active" type="button">Board</button>
+                        <button id="tableViewButton" class="toggle-button" type="button">Table</button>
+                    </div>
+                    <div class="stats-inline">
+                        <span id="taskCountPill" class="badge accent">0 tasks</span>
+                        <span id="pageInfoPill" class="badge neutral">Page 1</span>
+                    </div>
+                </div>
+            </div>
+
+            <section class="metrics-grid">
+                <article class="metric-card accent">
+                    <span class="metric-label">Matching Tasks</span>
+                    <strong id="metricTotalValue">0</strong>
+                    <p id="metricTotalMeta">Current filter scope</p>
+                </article>
+                <article class="metric-card calm">
+                    <span class="metric-label">Open In View</span>
+                    <strong id="metricOpenValue">0</strong>
+                    <p id="metricOpenMeta">Todo and in-progress items</p>
+                </article>
+                <article class="metric-card success">
+                    <span class="metric-label">Completed In View</span>
+                    <strong id="metricCompletedValue">0</strong>
+                    <p id="metricCompletedMeta">Visible completed tasks</p>
+                </article>
+                <article class="metric-card warning">
+                    <span class="metric-label">Due Soon</span>
+                    <strong id="metricDueSoonValue">0</strong>
+                    <p id="metricDueSoonMeta">Next 24 hours reminder count</p>
+                </article>
+            </section>
+
+            <div class="workspace-top-grid">
+                <form id="taskForm" class="task-form nested-panel">
+                    <div class="form-title-row">
+                        <div>
+                            <p class="section-label">Composer</p>
+                            <h3 id="taskFormTitle">Create Task</h3>
+                        </div>
+                        <button id="resetTaskFormButton" class="text-button hidden" type="button">Cancel editing</button>
+                    </div>
+                    <input type="hidden" id="taskId">
+                    <div class="grid-two">
+                        <input type="text" id="taskTitle" placeholder="Task title" maxlength="120" required>
+                        <select id="taskPriority">
+                            <option value="LOW">Low priority</option>
+                            <option value="MEDIUM" selected>Medium priority</option>
+                            <option value="HIGH">High priority</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+                    <textarea id="taskDescription" rows="4" placeholder="Task description (optional, supports fuzzy search)" maxlength="1000"></textarea>
+                    <div class="grid-two">
+                        <input type="datetime-local" id="taskDueDate">
+                        <select id="taskStatus">
+                            <option value="TODO" selected>Todo</option>
+                            <option value="IN_PROGRESS">In progress</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+                    <button id="submitTaskButton" type="submit">Save Task</button>
+                </form>
+
+                <div class="workspace-side-stack">
+                    <div class="reminder-strip nested-panel">
+                        <div>
+                            <p class="section-label">Deadline Monitor</p>
+                            <strong id="reminderCount">0 tasks due within 24 hours</strong>
+                        </div>
+                        <button id="refreshRemindersButton" class="ghost-button" type="button">Refresh</button>
+                    </div>
+
+                    <section class="filters nested-panel">
+                        <div class="panel-header panel-header-tight">
+                            <div>
+                                <p class="section-label">Filters</p>
+                                <h3>Refine Current View</h3>
+                            </div>
+                        </div>
+                        <div class="filter-row">
+                            <input type="text" id="keywordFilter" placeholder="Search title or description">
+                            <select id="statusFilter">
+                                <option value="">All statuses</option>
+                                <option value="TODO">Todo</option>
+                                <option value="IN_PROGRESS">In progress</option>
+                                <option value="COMPLETED">Completed</option>
+                                <option value="CANCELLED">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="filter-row">
+                            <select id="priorityFilter">
+                                <option value="">All priorities</option>
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM">Medium</option>
+                                <option value="HIGH">High</option>
+                                <option value="URGENT">Urgent</option>
+                            </select>
+                            <select id="pageSizeFilter">
+                                <option value="5">5 per page</option>
+                                <option value="10" selected>10 per page</option>
+                                <option value="20">20 per page</option>
+                            </select>
+                        </div>
+                        <div class="filter-row">
+                            <input type="datetime-local" id="dueAfterFilter" placeholder="Due after">
+                            <input type="datetime-local" id="dueBeforeFilter" placeholder="Due before">
+                        </div>
+                        <div class="filter-row action-row">
+                            <button id="applyFiltersButton" type="button">Apply Filters</button>
+                            <button id="clearFiltersButton" class="ghost-button" type="button">Reset</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <div id="tableShell" class="table-shell view-shell hidden">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Due Date</th>
+                        <th>Updated At</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="taskTableBody"></tbody>
+                </table>
+                <div id="emptyState" class="empty-state">Login to load your task list.</div>
+            </div>
+
+            <section id="boardShell" class="kanban-shell view-shell">
+                <article class="kanban-column todo-column">
+                    <div class="kanban-column-header">
+                        <div>
+                            <p class="section-label">Lane</p>
+                            <h3>Todo</h3>
+                        </div>
+                        <span id="boardTodoCount" class="column-count">0</span>
+                    </div>
+                    <div id="boardTodo" class="kanban-list">
+                        <div class="empty-state compact">No todo tasks in this view.</div>
+                    </div>
+                </article>
+
+                <article class="kanban-column progress-column">
+                    <div class="kanban-column-header">
+                        <div>
+                            <p class="section-label">Lane</p>
+                            <h3>In Progress</h3>
+                        </div>
+                        <span id="boardProgressCount" class="column-count">0</span>
+                    </div>
+                    <div id="boardInProgress" class="kanban-list">
+                        <div class="empty-state compact">No active tasks right now.</div>
+                    </div>
+                </article>
+
+                <article class="kanban-column done-column">
+                    <div class="kanban-column-header">
+                        <div>
+                            <p class="section-label">Lane</p>
+                            <h3>Completed</h3>
+                        </div>
+                        <span id="boardCompletedCount" class="column-count">0</span>
+                    </div>
+                    <div id="boardCompleted" class="kanban-list">
+                        <div class="empty-state compact">No completed tasks in this view.</div>
+                    </div>
+                </article>
+
+                <article class="kanban-column cancelled-column">
+                    <div class="kanban-column-header">
+                        <div>
+                            <p class="section-label">Lane</p>
+                            <h3>Cancelled</h3>
+                        </div>
+                        <span id="boardCancelledCount" class="column-count">0</span>
+                    </div>
+                    <div id="boardCancelled" class="kanban-list">
+                        <div class="empty-state compact">No cancelled tasks in this view.</div>
+                    </div>
+                </article>
+            </section>
+
+            <div class="pagination">
+                <button id="prevPageButton" class="ghost-button" type="button">Previous</button>
+                <button id="nextPageButton" class="ghost-button" type="button">Next</button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
